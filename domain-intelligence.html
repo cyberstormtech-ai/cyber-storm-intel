@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DOMAIN INTELLIGENCE | CYBER STORM</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#070d14;color:#e8f5f5;font-family:Arial,sans-serif}
+.container{max-width:1100px;margin:auto}
+header{padding:20px 0;border-bottom:1px solid #16434a;margin-bottom:22px}
+h1,h2{color:#00e5c3}
+p{color:#9bb3bd;line-height:1.8}
+.card{background:#101d28;border:1px solid #193d48;border-radius:14px;padding:18px;margin-bottom:16px}
+.form{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1;min-width:180px;padding:13px;background:#07131c;border:1px solid #24515b;border-radius:8px;color:white}
+button{padding:12px 20px;background:#00bfa5;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.result{line-height:2;color:#c2d8df;overflow-wrap:anywhere}
+.item{padding:10px;border-bottom:1px solid #193d48}
+a{color:#00e5c3}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="container">
+<header>
+<h1>CYBER STORM INTEL</h1>
+<h2>DOMAIN INTELLIGENCE</h2>
+<p>وحدة تحليل معلومات النطاقات العامة وسجلات DNS لأغراض الأمن السيبراني.</p>
+</header>
+
+<section class="card">
+<h2>تحليل النطاق</h2>
+<div class="form">
+<input id="domainInput" type="text" placeholder="مثال: example.com">
+<button onclick="analyzeDomain()">بدء التحليل</button>
+</div>
+<div id="status" class="result">أدخل اسم نطاق للبدء.</div>
+</section>
+
+<section class="grid">
+<div class="card">
+<h2>معلومات النطاق</h2>
+<div id="domainInfo" class="result">لا توجد بيانات بعد.</div>
+</div>
+<div class="card">
+<h2>سجلات DNS</h2>
+<div id="dnsInfo" class="result">لا توجد بيانات بعد.</div>
+</div>
+<div class="card">
+<h2>خوادم البريد MX</h2>
+<div id="mxInfo" class="result">لا توجد بيانات بعد.</div>
+</div>
+<div class="card">
+<h2>خوادم الأسماء NS</h2>
+<div id="nsInfo" class="result">لا توجد بيانات بعد.</div>
+</div>
+</section>
+</main>
+
+<script>
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+async function dnsLookup(domain,type){
+ const url="https://dns.google/resolve?name="+
+ encodeURIComponent(domain)+"&type="+type;
+
+ const response=await fetch(url);
+ if(!response.ok)throw new Error("تعذر الاتصال بخدمة DNS");
+ return await response.json();
+}
+
+async function analyzeDomain(){
+ const input=document.getElementById("domainInput");
+ const status=document.getElementById("status");
+ const domain=input.value.trim().toLowerCase();
+
+ if(!/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(domain)){
+  status.textContent="أدخل نطاقًا صحيحًا مثل example.com";
+  return;
+ }
+
+ status.textContent="جارٍ جمع سجلات DNS العامة...";
+
+ ["domainInfo","dnsInfo","mxInfo","nsInfo"].forEach(id=>{
+  document.getElementById(id).textContent="جارٍ التحميل...";
+ });
+
+ try{
+  const types=["A","AAAA","MX","NS","TXT"];
+  const results=await Promise.all(
+   types.map(type=>dnsLookup(domain,type))
+  );
+
+  const labels=["A","AAAA","MX","NS","TXT"];
+
+  function renderRecords(data){
+   const answers=data.Answer||[];
+   if(!answers.length)return "لم يتم العثور على سجلات.";
+   return answers.map(record=>
+    '<div class="item"><strong>'+
+    escapeHTML(record.type)+':</strong> '+
+    escapeHTML(record.data)+'</div>'
+   ).join("");
+  }
+
+  document.getElementById("domainInfo").innerHTML=
+   '<div class="item"><strong>النطاق:</strong> '+
+   escapeHTML(domain)+'</div>'+
+   '<div class="item"><strong>حالة الاستعلام:</strong> '+
+   escapeHTML(results[0].Status)+'</div>';
+
+  document.getElementById("dnsInfo").innerHTML=
+   renderRecords(results[0])+
+   renderRecords(results[1])+
+   renderRecords(results[4]);
+
+  document.getElementById("mxInfo").innerHTML=
+   renderRecords(results[2]);
+
+  document.getElementById("nsInfo").innerHTML=
+   renderRecords(results[3]);
+
+  status.textContent="اكتمل استعلام DNS بنجاح.";
+ }catch(error){
+  status.textContent="تعذر إكمال الاستعلام: "+error.message+
+   ". تحقق من الإنترنت وحاول مجددًا.";
+ }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+    <link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/responsive.css">
+<link rel="stylesheet" href="../css/animations.css">
+<link rel="stylesheet" href="../css/themes.css">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OSINT | CYBER STORM INTEL</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/animations.css">
+
+  <style>
+    body {
+      background: #070d14;
+      color: #e8f5f5;
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 18px;
+    }
+
+    .osint-container {
+      max-width: 1100px;
+      margin: auto;
+    }
+
+    .osint-header {
+      border-bottom: 1px solid #16434a;
+      padding: 18px 0;
+      margin-bottom: 25px;
+    }
+
+    .osint-header h1 {
+      color: #00e5c3;
+      margin: 0 0 10px;
+    }
+
+    .osint-header p {
+      color: #91a9b1;
+      line-height: 1.8;
+    }
+
+    .osint-card {
+      background: #101d28;
+      border: 1px solid #193d48;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .osint-card h2 {
+      color: #00e5c3;
+      font-size: 19px;
+    }
+
+    .osint-form {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .osint-form input {
+      flex: 1;
+      min-width: 180px;
+      padding: 13px;
+      background: #07131c;
+      border: 1px solid #24515b;
+      border-radius: 8px;
+      color: white;
+    }
+
+    .osint-form button {
+      padding: 12px 20px;
+      background: #00bfa5;
+      border: 0;
+      border-radius: 8px;
+      color: #001714;
+      font-weight: bold;
+    }
+
+    .osint-result {
+      margin-top: 15px;
+      color: #a9c4cc;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+
+    .osint-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 15px;
+    }
+
+    .osint-link {
+      color: #00e5c3;
+      text-decoration: none;
+    }
+
+    @media(max-width: 600px) {
+      .osint-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="osint-container">
+
+    <header class="osint-header">
+      <h1>CYBER STORM INTEL</h1>
+      <h2>وحدة الاستخبارات مفتوحة المصدر OSINT</h2>
+      <p>
+        منصة لجمع وتحليل المعلومات المتاحة للعامة،
+        بهدف التحقيق الرقمي وفهم التهديدات السيبرانية.
+      </p>
+    </header>
+
+    <section class="osint-card">
+      <h2>01 — البحث عن المعلومات العامة</h2>
+      <p>أدخل اسمًا أو موضوعًا للبحث في المصادر العامة.</p>
+
+      <div class="osint-form">
+        <input id="searchInput" type="text"
+          placeholder="اكتب موضوع البحث...">
+        <button onclick="searchOSINT()">بحث</button>
+      </div>
+
+      <div id="searchResult" class="osint-result">
+        بانتظار إدخال موضوع البحث.
+      </div>
+    </section>
+
+    <div class="osint-grid">
+
+      <section class="osint-card">
+        <h2>02 — محركات البحث</h2>
+        <p>البحث عن المعلومات المنشورة علنًا.</p>
+        <a class="osint-link"
+          href="https://www.google.com/" target="_blank"
+          rel="noopener">فتح Google ↗</a>
+      </section>
+
+      <section class="osint-card">
+        <h2>03 — معلومات النطاقات</h2>
+        <p>الاطلاع على بيانات النطاقات العامة.</p>
+        <a class="osint-link"
+          href="https://lookup.icann.org/" target="_blank"
+          rel="noopener">فتح ICANN Lookup ↗</a>
+      </section>
+
+      <section class="osint-card">
+        <h2>04 — معلومات عناوين IP</h2>
+        <p>الاطلاع على بيانات IP العامة.</p>
+        <a class="osint-link"
+          href="https://ipinfo.io/" target="_blank"
+          rel="noopener">فتح IPinfo ↗</a>
+      </section>
+
+      <section class="osint-card">
+        <h2>05 — تحليل الملفات والروابط</h2>
+        <p>فحص الملفات والروابط لأغراض الأمن الرقمي.</p>
+        <a class="osint-link"
+          href="https://www.virustotal.com/" target="_blank"
+          rel="noopener">فتح VirusTotal ↗</a>
+      </section>
+
+    </div>
+
+    <section class="osint-card">
+      <h2>06 — سجل التحقيقات</h2>
+      <p>
+        استخدم سجلًا موثقًا لتسجيل مصادر المعلومات
+        ونتائج التحقيقات المصرح بها.
+      </p>
+      <div id="investigationStatus" class="osint-result">
+        وحدة OSINT جاهزة للعرض.
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    function searchOSINT() {
+      const input = document.getElementById("searchInput");
+      const result = document.getElementById("searchResult");
+      const query = input.value.trim();
+
+      if (!query) {
+        result.textContent = "يرجى كتابة موضوع البحث أولاً.";
+        return;
+      }
+
+      result.textContent =
+        "موضوع البحث: " + query +
+        " — يمكنك متابعة البحث في المصادر العامة الموثوقة.";
+
+      const url =
+        "https://www.google.com/search?q=" +
+        encodeURIComponent(query);
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.className = "osint-link";
+      link.textContent = "فتح نتائج البحث ↗";
+
+      result.appendChild(document.createElement("br"));
+      result.appendChild(link);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+    <link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/responsive.css">
+<link rel="stylesheet" href="../css/animations.css">
+<link rel="stylesheet" href="../css/themes.css">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CYBER STORM - INVESTIGATIONS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050a10;color:#e1f5f7;font-family:Arial}
+header{padding:20px;background:#091923;border-bottom:1px solid #00ddc5}
+h1{margin:0;color:#00e6ce;font-size:21px}
+header p{font-size:12px;color:#8daab5}
+main{max-width:1000px;margin:auto;padding:15px}
+.card{background:#0b1721;border:1px solid #193a47;border-radius:12px;padding:16px;margin-bottom:14px}
+h2{font-size:16px;color:#00dfc7;margin-top:0}
+input,textarea,select{width:100%;padding:13px;margin:6px 0;background:#061019;border:1px solid #24505c;border-radius:7px;color:white;font-size:14px}
+textarea{min-height:75px}
+button{width:100%;padding:13px;margin-top:9px;background:#00cdb8;color:#001510;border:0;border-radius:8px;font-weight:bold}
+.secondary{background:#183744;color:white}
+.danger{background:#642831;color:white}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#07121a;padding:14px;border-radius:8px;border:1px solid #193644}
+.stat b{display:block;color:#00e6ce;font-size:23px;margin-top:8px}
+.item{background:#07121a;padding:13px;border:1px solid #193644;border-radius:8px;margin-top:10px;overflow-wrap:anywhere}
+.item strong{color:#00e6ce}
+small{color:#91aab5}
+footer{text-align:center;color:#66818c;padding:22px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>CYBER STORM INTEL</h1>
+<p>INVESTIGATIONS 1.0 | إدارة التحقيقات الرقمية</p>
+</header>
+<main>
+
+<section class="card">
+<h2>لوحة التحقيقات</h2>
+<div class="grid">
+<div class="stat">إجمالي القضايا<b id="total">0</b></div>
+<div class="stat">قضايا مفتوحة<b id="open">0</b></div>
+<div class="stat">قضايا قيد التحقيق<b id="progress">0</b></div>
+<div class="stat">قضايا مغلقة<b id="closed">0</b></div>
+</div>
+</section>
+
+<section class="card">
+<h2>إنشاء قضية جديدة</h2>
+<input id="title" placeholder="عنوان القضية">
+<select id="category">
+<option>تحقيق أمني رقمي</option>
+<option>تحليل تهديد إلكتروني</option>
+<option>حادثة شبكة</option>
+<option>تحليل أدلة رقمية</option>
+<option>استطلاع OSINT قانوني</option>
+</select>
+<select id="priority">
+<option value="عالية">أولوية عالية</option>
+<option value="متوسطة">أولوية متوسطة</option>
+<option value="منخفضة">أولوية منخفضة</option>
+</select>
+<select id="status">
+<option value="مفتوحة">مفتوحة</option>
+<option value="قيد التحقيق">قيد التحقيق</option>
+<option value="مغلقة">مغلقة</option>
+</select>
+<textarea id="details" placeholder="وصف القضية وأهداف التحقيق"></textarea>
+<button onclick="addCase()">إنشاء ملف القضية</button>
+</section>
+
+<section class="card">
+<h2>البحث في القضايا</h2>
+<input id="search" placeholder="ابحث بعنوان القضية أو رقمها..." oninput="render()">
+<select id="filter" onchange="render()">
+<option value="الكل">كل الحالات</option>
+<option>مفتوحة</option>
+<option>قيد التحقيق</option>
+<option>مغلقة</option>
+</select>
+</section>
+
+<section class="card">
+<h2>سجل القضايا</h2>
+<div id="records"></div>
+</section>
+
+<section class="card">
+<h2>تصدير تقرير التحقيقات</h2>
+<button class="secondary" onclick="exportReport()">تنزيل تقرير TXT</button>
+</section>
+
+</main>
+<footer>CYBER STORM TECHNOLOGIES<br>نفهم الهجوم لنحمي المستقبل ⚡</footer>
+
+<script>
+const KEY="cs_investigations_v1";
+function read(){
+try{
+const x=JSON.parse(localStorage.getItem(KEY)||"[]");
+return Array.isArray(x)?x:[];
+}catch(e){return []}
+}
+let cases=read();
+
+function safe(s){
+return String(s||"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function persist(){
+localStorage.setItem(KEY,JSON.stringify(cases));
+render();
+}
+
+function addCase(){
+const title=document.getElementById("title").value.trim();
+if(!title){alert("أدخل عنوان القضية");return}
+const item={
+id:"CS-"+Date.now(),
+title:title,
+category:document.getElementById("category").value,
+priority:document.getElementById("priority").value,
+status:document.getElementById("status").value,
+details:document.getElementById("details").value.trim(),
+notes:[],
+date:new Date().toLocaleString("ar")
+};
+cases.unshift(item);
+document.getElementById("title").value="";
+document.getElementById("details").value="";
+persist();
+}
+
+function changeStatus(id,value){
+const item=cases.find(x=>x.id===id);
+if(item){item.status=value;persist()}
+}
+
+function addNote(id){
+const item=cases.find(x=>x.id===id);
+if(!item)return;
+const note=prompt("اكتب ملاحظة التحقيق:");
+if(!note||!note.trim())return;
+item.notes.push({text:note.trim(),date:new Date().toLocaleString("ar")});
+persist();
+}
+
+function deleteCase(id){
+if(!confirm("هل تريد حذف ملف القضية؟"))return;
+cases=cases.filter(x=>x.id!==id);
+persist();
+}
+
+function render(){
+const search=document.getElementById("search").value.toLowerCase();
+const filter=document.getElementById("filter").value;
+document.getElementById("total").textContent=cases.length;
+document.getElementById("open").textContent=cases.filter(x=>x.status==="مفتوحة").length;
+document.getElementById("progress").textContent=cases.filter(x=>x.status==="قيد التحقيق").length;
+document.getElementById("closed").textContent=cases.filter(x=>x.status==="مغلقة").length;
+
+const shown=cases.filter(x=>
+(x.title+" "+x.id).toLowerCase().includes(search)
+&&(filter==="الكل"||x.status===filter)
+);
+const box=document.getElementById("records");
+
+if(!shown.length){
+box.innerHTML="<p>لا توجد قضايا مسجلة.</p>";
+return;
+}
+
+box.innerHTML=shown.map(x=>`
+<div class="item">
+<strong>${safe(x.title)}</strong>
+<p>رقم القضية: ${safe(x.id)}</p>
+<p>التصنيف: ${safe(x.category)}</p>
+<p>الأولوية: ${safe(x.priority)}</p>
+<p>الوصف: ${safe(x.details||"لا يوجد وصف")}</p>
+<p>تاريخ الإنشاء: ${safe(x.date)}</p>
+<label>حالة القضية</label>
+<select onchange="changeStatus('${x.id}',this.value)">
+<option ${x.status==="مفتوحة"?"selected":""}>مفتوحة</option>
+<option ${x.status==="قيد التحقيق"?"selected":""}>قيد التحقيق</option>
+<option ${x.status==="مغلقة"?"selected":""}>مغلقة</option>
+</select>
+<p>ملاحظات التحقيق: ${x.notes.length}</p>
+<button onclick="addNote('${x.id}')">إضافة ملاحظة</button>
+<button class="danger" onclick="deleteCase('${x.id}')">حذف القضية</button>
+${x.notes.map(n=>`<div class="item">${safe(n.text)}<br><small>${safe(n.date)}</small></div>`).join("")}
+</div>`).join("");
+}
+
+function exportReport(){
+const content=[
+"CYBER STORM INTEL - INVESTIGATIONS REPORT",
+"تقرير التحقيقات الرقمية",
+"",
+...cases.map(x=>
+"القضية: "+x.title+
+"\nالرقم: "+x.id+
+"\nالتصنيف: "+x.category+
+"\nالأولوية: "+x.priority+
+"\nالحالة: "+x.status+
+"\nالتفاصيل: "+x.details+
+"\nالملاحظات: "+x.notes.map(n=>n.text).join(" | ")+"\n"
+)
+].join("\n");
+const blob=new Blob(["\uFEFF"+content],{type:"text/plain;charset=utf-8"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="CYBER-STORM-INVESTIGATIONS.txt";
+a.click();
+URL.revokeObjectURL(url);
+}
+render();
+</script>
+</body>
+</html>

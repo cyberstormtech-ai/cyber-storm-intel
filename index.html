@@ -1,0 +1,461 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CYBER STORM | GLOBAL COMMAND</title>
+
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/dashboard.css">
+<link rel="stylesheet" href="css/animations.css">
+<link rel="stylesheet" href="css/themes.css">
+
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+background:#050b14;
+color:#e5f5ff;
+font-family:Arial,sans-serif;
+}
+:root{
+--bg:#050b14;
+--panel:#0b1726;
+--panel2:#102337;
+--text:#e5f5ff;
+--muted:#8ba8bd;
+--cyan:#00e6d0;
+--blue:#168bff;
+--border:rgba(0,230,208,.2);
+}
+body[data-theme="light"]{
+--bg:#edf3f9;
+--panel:#fff;
+--panel2:#e4eef7;
+--text:#142b40;
+--muted:#60788b;
+--cyan:#007e85;
+--blue:#1768bc;
+--border:#d1e0ea;
+}
+body{background:var(--bg);color:var(--text)}
+button,a{cursor:pointer}
+button{font-family:inherit}
+.layout{display:flex;min-height:100vh}
+.sidebar{
+width:245px;flex-shrink:0;
+background:var(--panel);
+border-left:1px solid var(--border);
+padding:20px 13px;
+}
+.brand{
+padding:12px 10px 22px;
+border-bottom:1px solid var(--border);
+margin-bottom:18px;
+}
+.brand h2{color:var(--cyan);font-size:19px;margin:0}
+.brand p{font-size:10px;color:var(--muted);letter-spacing:2px}
+.nav-title{font-size:10px;color:var(--muted);padding:12px 10px}
+.nav-link{
+display:flex;align-items:center;gap:10px;
+padding:12px 10px;margin:4px 0;
+border-radius:8px;text-decoration:none;
+color:var(--muted);font-size:13px;
+transition:.25s;
+}
+.nav-link:hover,.nav-link.active{
+background:var(--panel2);
+color:var(--cyan);
+border-right:3px solid var(--cyan);
+}
+.main{flex:1;min-width:0;padding:20px}
+.topbar{
+display:flex;align-items:center;
+justify-content:space-between;
+gap:12px;flex-wrap:wrap;
+margin-bottom:22px;
+}
+.topbar h1{font-size:20px;margin:0;color:var(--text)}
+.topbar p{font-size:11px;color:var(--muted)}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{
+border:1px solid var(--border);
+background:var(--panel2);
+color:var(--cyan);
+padding:10px 13px;
+border-radius:8px;
+}
+.hero{
+background:linear-gradient(120deg,#0b2434,#102d43,#071521);
+border:1px solid var(--border);
+border-radius:15px;
+padding:23px;
+margin-bottom:18px;
+position:relative;
+overflow:hidden;
+}
+body[data-theme="light"] .hero{
+background:linear-gradient(120deg,#dcecf5,#f7fbff);
+}
+.hero h2{font-size:23px;margin:0 0 10px;color:#00e6d0}
+body[data-theme="light"] .hero h2{color:#007e85}
+.hero p{color:#b2cbd9;font-size:13px;line-height:1.8}
+body[data-theme="light"] .hero p{color:#526b80}
+.hero-label{
+display:inline-block;
+padding:6px 10px;
+border:1px solid var(--border);
+border-radius:20px;
+color:var(--cyan);
+font-size:10px;
+margin-bottom:12px;
+}
+.grid{
+display:grid;
+grid-template-columns:repeat(4,minmax(0,1fr));
+gap:12px;
+margin-bottom:18px;
+}
+.card{
+background:var(--panel);
+border:1px solid var(--border);
+border-radius:12px;
+padding:16px;
+min-width:0;
+}
+.card-label{color:var(--muted);font-size:12px}
+.card-value{font-size:26px;color:var(--cyan);font-weight:bold;margin:12px 0 5px}
+.card-note{font-size:10px;color:var(--muted)}
+.section-title{
+display:flex;justify-content:space-between;
+align-items:center;gap:10px;
+margin:23px 0 12px;
+}
+.section-title h2{font-size:16px;margin:0;color:var(--cyan)}
+.tools{
+display:grid;
+grid-template-columns:repeat(3,minmax(0,1fr));
+gap:12px;
+}
+.tool{
+display:block;text-decoration:none;
+background:var(--panel);
+border:1px solid var(--border);
+border-radius:11px;
+padding:16px;
+color:var(--text);
+transition:.25s;
+}
+.tool:hover{
+transform:translateY(-4px);
+border-color:var(--cyan);
+box-shadow:0 8px 25px rgba(0,220,210,.09);
+}
+.tool-icon{font-size:24px;margin-bottom:10px}
+.tool strong{display:block;font-size:13px;margin-bottom:7px}
+.tool small{color:var(--muted);font-size:10px;line-height:1.7}
+.command-panel{
+display:grid;
+grid-template-columns:1.5fr 1fr;
+gap:12px;
+margin-top:18px;
+}
+.map-visual{
+min-height:210px;
+border-radius:10px;
+border:1px solid var(--border);
+background:
+radial-gradient(ellipse at 50% 50%,rgba(0,230,208,.13),transparent 65%),
+linear-gradient(rgba(0,230,208,.05) 1px,transparent 1px),
+linear-gradient(90deg,rgba(0,230,208,.05) 1px,transparent 1px),
+#071521;
+background-size:auto,25px 25px,25px 25px,auto;
+display:flex;align-items:center;justify-content:center;
+text-align:center;padding:20px;
+}
+body[data-theme="light"] .map-visual{
+background-color:#e5f0f7;
+}
+.map-visual .globe{font-size:55px;display:block;margin-bottom:12px}
+.map-visual p{color:var(--muted);font-size:12px}
+.status-row{
+display:flex;justify-content:space-between;
+gap:10px;padding:12px 0;
+border-bottom:1px solid var(--border);
+font-size:12px;
+}
+.status-ok{color:var(--cyan)}
+footer{text-align:center;color:var(--muted);font-size:10px;padding:25px}
+.mobile-menu{display:none}
+@media(max-width:900px){
+.sidebar{width:205px}
+.grid{grid-template-columns:repeat(2,1fr)}
+.tools{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:650px){
+.layout{display:block}
+.sidebar{
+width:100%;padding:12px;
+border-left:0;border-bottom:1px solid var(--border);
+}
+.brand{padding:8px;margin-bottom:8px}
+.sidebar nav{
+display:flex;overflow-x:auto;gap:5px;
+}
+.nav-title{display:none}
+.nav-link{white-space:nowrap;flex-shrink:0;font-size:11px;padding:10px}
+.main{padding:13px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tools{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.command-panel{grid-template-columns:1fr}
+.hero h2{font-size:19px}
+.topbar h1{font-size:17px}
+}
+</style>
+</head>
+
+<body data-theme="dark">
+
+<div class="layout">
+
+<aside class="sidebar">
+<div class="brand">
+<h2>⚡ CYBER STORM</h2>
+<p>GLOBAL INTELLIGENCE</p>
+</div>
+
+<div class="nav-title">مركز القيادة</div>
+<nav>
+<a class="nav-link active" href="index.html">◈ لوحة القيادة</a>
+<a class="nav-link" href="pages/osint.html">◎ OSINT</a>
+<a class="nav-link" href="pages/ip-intelligence.html">⌖ استخبارات IP</a>
+<a class="nav-link" href="pages/domain-intelligence.html">◇ استخبارات النطاقات</a>
+<a class="nav-link" href="pages/threat-intelligence.html">⚠ التهديدات</a>
+<a class="nav-link" href="pages/network-monitor.html">⌁ مراقبة الشبكة</a>
+<a class="nav-link" href="pages/digital-forensics.html">▣ الأدلة الرقمية</a>
+<a class="nav-link" href="pages/investigations.html">◉ التحقيقات</a>
+<a class="nav-link" href="pages/reports.html">▤ التقارير</a>
+<a class="nav-link" href="pages/ai-analyst.html">✧ المحلل الذكي</a>
+<a class="nav-link" href="pages/live-map.html">🌐 الخريطة العالمية</a>
+<a class="nav-link" href="pages/settings.html">⚙ الإعدادات</a>
+</nav>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+<div>
+<h1>GLOBAL COMMAND CENTER</h1>
+<p>مركز القيادة والاستخبارات السيبرانية</p>
+</div>
+<div class="top-actions">
+<button class="btn" id="themeButton">☀️ الوضع النهاري</button>
+</div>
+</header>
+
+<section class="hero">
+<span class="hero-label">CYBER INTELLIGENCE PLATFORM</span>
+<h2>مركز القيادة العالمي</h2>
+<p>
+مرحبًا بك في CYBER STORM INTEL.
+منصة موحدة لتنظيم معلومات التهديدات،
+والاستطلاع المفتوح، والتحقيقات الرقمية،
+ومراقبة الأنظمة المصرح بها.
+</p>
+</section>
+
+<div class="section-title">
+<h2>مؤشرات القيادة</h2>
+<span class="card-note">بيانات محلية محفوظة</span>
+</div>
+
+<section class="grid">
+<div class="card">
+<div class="card-label">التهديدات المسجلة</div>
+<div class="card-value" id="threatCount">0</div>
+<div class="card-note">مؤشرات محلية</div>
+</div>
+<div class="card">
+<div class="card-label">التحقيقات</div>
+<div class="card-value" id="caseCount">0</div>
+<div class="card-note">ملفات التحقيق</div>
+</div>
+<div class="card">
+<div class="card-label">الأدلة الرقمية</div>
+<div class="card-value" id="evidenceCount">0</div>
+<div class="card-note">سجلات الأدلة</div>
+</div>
+<div class="card">
+<div class="card-label">التقارير</div>
+<div class="card-value" id="reportCount">0</div>
+<div class="card-note">التقارير المحفوظة</div>
+</div>
+</section>
+
+<div class="section-title">
+<h2>الوحدات الاستخباراتية</h2>
+</div>
+
+<section class="tools">
+<a class="tool" href="pages/osint.html">
+<div class="tool-icon">◎</div>
+<strong>OSINT</strong>
+<small>الاستطلاع وجمع المعلومات العامة.</small>
+</a>
+<a class="tool" href="pages/ip-intelligence.html">
+<div class="tool-icon">⌖</div>
+<strong>IP INTELLIGENCE</strong>
+<small>تحليل معلومات عناوين IP.</small>
+</a>
+<a class="tool" href="pages/domain-intelligence.html">
+<div class="tool-icon">◇</div>
+<strong>DOMAIN INTELLIGENCE</strong>
+<small>معلومات النطاقات وسجلاتها.</small>
+</a>
+<a class="tool" href="pages/threat-intelligence.html">
+<div class="tool-icon">⚠</div>
+<strong>THREAT INTELLIGENCE</strong>
+<small>إدارة مؤشرات التهديدات.</small>
+</a>
+<a class="tool" href="pages/network-monitor.html">
+<div class="tool-icon">⌁</div>
+<strong>NETWORK MONITOR</strong>
+<small>مراقبة اتصال الجهاز والشبكة.</small>
+</a>
+<a class="tool" href="pages/digital-forensics.html">
+<div class="tool-icon">▣</div>
+<strong>DIGITAL FORENSICS</strong>
+<small>تسجيل الأدلة والبصمات الرقمية.</small>
+</a>
+<a class="tool" href="pages/investigations.html">
+<div class="tool-icon">◉</div>
+<strong>INVESTIGATIONS</strong>
+<small>إدارة ملفات التحقيق.</small>
+</a>
+<a class="tool" href="pages/reports.html">
+<div class="tool-icon">▤</div>
+<strong>REPORT CENTER</strong>
+<small>إنشاء التقارير وتصديرها.</small>
+</a>
+<a class="tool" href="pages/ai-analyst.html">
+<div class="tool-icon">✧</div>
+<strong>AI ANALYST</strong>
+<small>التحليل الأولي المحلي للمؤشرات.</small>
+</a>
+</section>
+
+<div class="section-title">
+<h2>مراقبة مركز القيادة</h2>
+</div>
+
+<section class="command-panel">
+<div class="card">
+<h2>🌐 الخريطة العالمية</h2>
+<div class="map-visual">
+<div>
+<span class="globe">🌐</span>
+<strong>GLOBAL INTELLIGENCE MAP</strong>
+<p>انتقل إلى وحدة الخريطة لإدارة المواقع والإحداثيات التي تسجلها.</p>
+<a class="btn" href="pages/live-map.html">فتح الخريطة</a>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2>حالة المنصة</h2>
+<div class="status-row">
+<span>واجهة النظام</span><span class="status-ok">● تعمل محليًا</span>
+</div>
+<div class="status-row">
+<span>التخزين المحلي</span><span class="status-ok" id="storageStatus">● جارٍ الفحص</span>
+</div>
+<div class="status-row">
+<span>الاتصال بالإنترنت</span><span id="networkStatus">جارٍ الفحص</span>
+</div>
+<div class="status-row">
+<span>مصادر التهديدات المباشرة</span><span>غير مربوطة</span>
+</div>
+<div class="status-row">
+<span>التحليل بالذكاء الاصطناعي</span><span>محلي أولي</span>
+</div>
+</div>
+</section>
+
+<footer>
+CYBER STORM TECHNOLOGIES<br>
+نفهم الهجوم لنحمي المستقبل ⚡<br>
+GLOBAL INTELLIGENCE PLATFORM
+</footer>
+
+</main>
+</div>
+
+<script>
+(function(){
+const KEY="cyberstorm_global_theme";
+const button=document.getElementById("themeButton");
+
+function applyTheme(theme){
+document.body.setAttribute("data-theme",theme);
+button.textContent=theme==="dark"?"☀️ الوضع النهاري":"🌙 الوضع الليلي";
+try{localStorage.setItem(KEY,theme)}catch(e){}
+}
+
+let saved="dark";
+try{saved=localStorage.getItem(KEY)||"dark"}catch(e){}
+applyTheme(saved);
+
+button.addEventListener("click",function(){
+const current=document.body.getAttribute("data-theme");
+applyTheme(current==="dark"?"light":"dark");
+});
+
+function read(key){
+try{
+const value=JSON.parse(localStorage.getItem(key)||"[]");
+return Array.isArray(value)?value:[];
+}catch(e){return []}
+}
+
+document.getElementById("threatCount").textContent=
+read("cyberstorm_threat_iocs").length;
+
+document.getElementById("caseCount").textContent=
+read("cs_investigations_v1").length;
+
+document.getElementById("evidenceCount").textContent=
+read("cs_forensic_evidence").length;
+
+document.getElementById("reportCount").textContent=
+read("cs_reports_v1").length;
+
+try{
+localStorage.setItem("__cs_test","1");
+localStorage.removeItem("__cs_test");
+document.getElementById("storageStatus").textContent="● يعمل";
+}catch(e){
+document.getElementById("storageStatus").textContent="● غير متاح";
+}
+
+document.getElementById("networkStatus").textContent=
+navigator.onLine?"متصل":"غير متصل";
+})();
+</script>
+
+<!-- MAIN APPLICATION -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/database.js"></script>
+<script src="js/app.js"></script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("CYBER STORM: Service Worker Ready"))
+      .catch(error => console.error("Service Worker Error:", error));
+  });
+}
+</script>
+</body>
+</html>

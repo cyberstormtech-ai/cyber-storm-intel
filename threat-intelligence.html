@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+    <link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/responsive.css">
+<link rel="stylesheet" href="../css/animations.css">
+<link rel="stylesheet" href="../css/themes.css">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CYBER STORM | Threat Intelligence</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050a10;color:#d9e9f0;font-family:Arial,sans-serif}
+header{padding:20px;background:#091923;border-bottom:1px solid #00d8c1}
+header h1{margin:0;color:#00e6ce;font-size:22px}
+header p{font-size:12px;color:#91aab5}
+main{max-width:1000px;margin:auto;padding:15px}
+.card{background:#0b1721;border:1px solid #193644;border-radius:12px;padding:16px;margin-bottom:14px}
+h2{font-size:16px;color:#00dfc7;margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#07111a;padding:14px;border-radius:9px;border:1px solid #193644}
+.stat b{display:block;font-size:24px;color:#00e6ce;margin-top:8px}
+input,select{width:100%;padding:13px;margin:6px 0;background:#061019;border:1px solid #24505c;border-radius:7px;color:white;font-size:14px}
+button{padding:12px;border:0;border-radius:7px;background:#00cdb8;color:#001510;font-weight:bold;cursor:pointer}
+.full{width:100%;margin-top:8px}
+.item{background:#07121a;padding:13px;margin-top:9px;border:1px solid #193644;border-radius:8px;overflow-wrap:anywhere}
+.item strong{color:#00e6ce}
+.meta{font-size:12px;color:#93aab5;margin-top:7px}
+.danger{color:#ff6565}
+.medium{color:#ffc65c}
+.low{color:#5be0a0}
+.delete{background:#57232a;color:white;margin-top:10px}
+footer{text-align:center;color:#66818c;font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>CYBER STORM INTEL</h1>
+<p>THREAT INTELLIGENCE SYSTEM 1.0</p>
+</header>
+<main>
+<section class="card">
+<h2>لوحة مؤشرات التهديدات</h2>
+<div class="grid">
+<div class="stat">إجمالي المؤشرات<b id="total">0</b></div>
+<div class="stat">تهديدات عالية<b id="high">0</b></div>
+<div class="stat">تهديدات متوسطة<b id="medium">0</b></div>
+<div class="stat">تهديدات منخفضة<b id="low">0</b></div>
+</div>
+</section>
+
+<section class="card">
+<h2>إضافة مؤشر تهديد جديد</h2>
+<input id="ioc" placeholder="عنوان IP أو نطاق أو Hash">
+<select id="type">
+<option value="IP">عنوان IP</option>
+<option value="Domain">نطاق Domain</option>
+<option value="Hash">بصمة Hash</option>
+<option value="URL">رابط URL</option>
+</select>
+<select id="severity">
+<option value="high">خطورة عالية</option>
+<option value="medium">خطورة متوسطة</option>
+<option value="low">خطورة منخفضة</option>
+</select>
+<input id="description" placeholder="وصف المؤشر ومصدره">
+<button class="full" onclick="addIOC()">إضافة المؤشر</button>
+</section>
+
+<section class="card">
+<h2>البحث والتصفية</h2>
+<input id="search" placeholder="ابحث عن مؤشر..." oninput="render()">
+<select id="filter" onchange="render()">
+<option value="all">كل مستويات الخطورة</option>
+<option value="high">عالية</option>
+<option value="medium">متوسطة</option>
+<option value="low">منخفضة</option>
+</select>
+</section>
+
+<section class="card">
+<h2>سجل مؤشرات الاختراق IOC</h2>
+<div id="records"></div>
+</section>
+
+<section class="card">
+<h2>حالة النظام</h2>
+<div class="item">وضع التشغيل: <strong>LOCAL STORAGE</strong></div>
+<div class="item">مصدر البيانات: <strong>محلي وتجريبي</strong></div>
+<div class="item">التحديث المباشر: <strong>غير متصل حالياً</strong></div>
+</section>
+</main>
+<footer>
+CYBER STORM TECHNOLOGIES<br>
+نفهم الهجوم لنحمي المستقبل ⚡
+</footer>
+
+<script>
+const KEY="cyberstorm_threat_iocs";
+let records=[];
+try{
+records=JSON.parse(localStorage.getItem(KEY)||"[]");
+if(!Array.isArray(records))records=[];
+}catch(e){records=[];}
+
+function save(){
+localStorage.setItem(KEY,JSON.stringify(records));
+render();
+}
+
+function addIOC(){
+const value=document.getElementById("ioc").value.trim();
+const type=document.getElementById("type").value;
+const severity=document.getElementById("severity").value;
+const description=document.getElementById("description").value.trim();
+
+if(!value){
+alert("أدخل قيمة المؤشر أولاً");
+return;
+}
+if(value.length>253){
+alert("قيمة المؤشر طويلة جداً");
+return;
+}
+records.unshift({
+id:Date.now().toString(),
+value,type,severity,description,
+date:new Date().toLocaleString("ar")
+});
+document.getElementById("ioc").value="";
+document.getElementById("description").value="";
+save();
+}
+
+function removeIOC(id){
+if(!confirm("هل تريد حذف هذا المؤشر؟"))return;
+records=records.filter(x=>x.id!==id);
+save();
+}
+
+function render(){
+const search=document.getElementById("search").value.toLowerCase();
+const filter=document.getElementById("filter").value;
+const shown=records.filter(x=>
+x.value.toLowerCase().includes(search)||
+(x.description||"").toLowerCase().includes(search)
+).filter(x=>filter==="all"||x.severity===filter);
+
+document.getElementById("total").textContent=records.length;
+document.getElementById("high").textContent=records.filter(x=>x.severity==="high").length;
+document.getElementById("medium").textContent=records.filter(x=>x.severity==="medium").length;
+document.getElementById("low").textContent=records.filter(x=>x.severity==="low").length;
+
+const box=document.getElementById("records");
+if(!shown.length){
+box.innerHTML='<p class="meta">لا توجد مؤشرات مسجلة حتى الآن.</p>';
+return;
+}
+box.innerHTML=shown.map(x=>{
+const level=x.severity==="high"?"عالية":x.severity==="medium"?"متوسطة":"منخفضة";
+return `<div class="item">
+<strong>${escapeHTML(x.value)}</strong>
+<div class="meta">النوع: ${escapeHTML(x.type)} | الخطورة: <span class="${x.severity}">${level}</span></div>
+<div class="meta">${escapeHTML(x.description||"لا يوجد وصف")}</div>
+<div class="meta">${escapeHTML(x.date)}</div>
+<button class="delete" onclick="removeIOC('${x.id}')">حذف المؤشر</button>
+</div>`;
+}).join("");
+}
+
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+render();
+</script>
+</body>
+</html>

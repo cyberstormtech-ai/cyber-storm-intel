@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+    <link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/responsive.css">
+<link rel="stylesheet" href="../css/animations.css">
+<link rel="stylesheet" href="../css/themes.css">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IP INTELLIGENCE | CYBER STORM</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#070d14;color:#e8f5f5;font-family:Arial,sans-serif}
+.container{max-width:1100px;margin:auto}
+header{padding:20px 0;border-bottom:1px solid #16434a;margin-bottom:22px}
+h1,h2{color:#00e5c3}
+p{color:#9bb3bd;line-height:1.8}
+.card{background:#101d28;border:1px solid #193d48;border-radius:14px;padding:18px;margin-bottom:16px}
+.form{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1;min-width:180px;padding:13px;background:#07131c;border:1px solid #24515b;border-radius:8px;color:white}
+button{padding:12px 20px;background:#00bfa5;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.result{line-height:2;color:#c2d8df;overflow-wrap:anywhere}
+.item{padding:10px;border-bottom:1px solid #193d48}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="container">
+<header>
+<h1>CYBER STORM INTEL</h1>
+<h2>IP INTELLIGENCE</h2>
+<p>وحدة تحليل معلومات عناوين IP العامة لأغراض الأمن السيبراني والتحقيقات المصرح بها.</p>
+</header>
+
+<section class="card">
+<h2>تحليل عنوان IP</h2>
+<div class="form">
+<input id="ipInput" type="text" placeholder="مثال: 8.8.8.8">
+<button onclick="lookupIP()">بدء التحليل</button>
+</div>
+<div id="status" class="result">أدخل عنوان IP عامًا للبدء.</div>
+</section>
+
+<section class="grid">
+<div class="card">
+<h2>معلومات الموقع الجغرافي</h2>
+<div id="location" class="result">لا توجد بيانات بعد.</div>
+</div>
+<div class="card">
+<h2>معلومات الشبكة</h2>
+<div id="network" class="result">لا توجد بيانات بعد.</div>
+</div>
+<div class="card">
+<h2>معلومات إضافية</h2>
+<div id="extra" class="result">لا توجد بيانات بعد.</div>
+</div>
+<div class="card">
+<h2>حالة التحليل</h2>
+<div id="analysis" class="result">بانتظار الفحص.</div>
+</div>
+</section>
+</main>
+
+<script>
+function validIPv4(ip){
+ const p=ip.split(".");
+ if(p.length!==4)return false;
+ return p.every(x=>/^\d{1,3}$/.test(x)&&Number(x)>=0&&Number(x)<=255);
+}
+
+async function lookupIP(){
+ const ip=document.getElementById("ipInput").value.trim();
+ const status=document.getElementById("status");
+
+ if(!validIPv4(ip)){
+  status.textContent="يرجى إدخال عنوان IPv4 صحيح.";
+  return;
+ }
+
+ status.textContent="جارٍ الاتصال بمصدر المعلومات العامة...";
+ document.getElementById("location").textContent="جارٍ التحميل...";
+ document.getElementById("network").textContent="جارٍ التحميل...";
+ document.getElementById("extra").textContent="جارٍ التحميل...";
+ document.getElementById("analysis").textContent="قيد التحليل...";
+
+ try{
+  const response=await fetch("https://ipwho.is/"+encodeURIComponent(ip));
+  const data=await response.json();
+
+  if(!data.success)throw new Error(data.message||"تعذر العثور على المعلومات");
+
+  const location=[
+   ["الدولة",data.country],
+   ["العاصمة",data.city],
+   ["المنطقة",data.region],
+   ["الإحداثيات",data.latitude+", "+data.longitude],
+   ["المنطقة الزمنية",data.timezone?.id]
+  ];
+
+  const network=[
+   ["عنوان IP",data.ip],
+   ["مزود الإنترنت",data.connection?.isp],
+   ["النطاق",data.connection?.domain],
+   ["نوع الاتصال",data.connection?.type]
+  ];
+
+  function render(items){
+   return items.map(([k,v])=>
+    '<div class="item"><strong>'+k+':</strong> '+
+    escapeHTML(v||"غير متاح")+'</div>'
+   ).join("");
+  }
+
+  function escapeHTML(value){
+   return String(value).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+   }[c]));
+  }
+
+  document.getElementById("location").innerHTML=render(location);
+  document.getElementById("network").innerHTML=render(network);
+
+  document.getElementById("extra").innerHTML=render([
+   ["رمز الدولة",data.country_code],
+   ["القارة",data.continent],
+   ["رمز الاتصال",data.calling_code]
+  ]);
+
+  document.getElementById("analysis").textContent=
+   "اكتمل جلب البيانات العامة. هذه معلومات تقريبية عن عنوان IP وليست تحديدًا دقيقًا لموقع شخص.";
+
+  status.textContent="تم التحليل بنجاح.";
+ }catch(error){
+  status.textContent="تعذر جلب البيانات: "+error.message+
+   " — تحقق من الإنترنت أو جرّب عنوانًا عامًا آخر.";
+  document.getElementById("analysis").textContent="لم يكتمل التحليل.";
+ }
+}
+</script>
+</body>
+</html>

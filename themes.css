@@ -1,0 +1,160 @@
+/* CYBER STORM INTEL - ANIMATIONS */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(0, 229, 204, 0.25);
+  }
+  50% {
+    opacity: 0.75;
+    box-shadow: 0 0 0 8px rgba(0, 229, 204, 0);
+  }
+}
+
+@keyframes glow {
+  0%, 100% {
+    box-shadow: 0 0 8px rgba(0, 229, 204, 0.12);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(0, 229, 204, 0.3);
+  }
+}
+
+@keyframes scan {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(300%); }
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Animation classes */
+.animate-fade {
+  animation: fadeIn 0.6s ease both;
+}
+
+.animate-slide {
+  animation: slideIn 0.5s ease both;
+}
+
+.animate-pulse {
+  animation: pulse 2s infinite;
+}
+
+.animate-glow {
+  animation: glow 2.5s infinite;
+}
+
+.animate-rotate {
+  animation: rotate 8s linear infinite;
+}
+
+/* Dashboard entrance effects */
+.stat-card,
+.tool-card,
+.panel {
+  animation: fadeIn 0.55s ease both;
+}
+
+.stat-card:nth-child(2) { animation-delay: 0.08s; }
+.stat-card:nth-child(3) { animation-delay: 0.16s; }
+.stat-card:nth-child(4) { animation-delay: 0.24s; }
+
+.tool-card:hover {
+  transform: translateY(-4px);
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+/* GLOBAL LIGHT MODE FIX */
+
+body[data-theme="light"] {
+  background: #edf3f9 !important;
+  color: #142b40 !important;
+}
+
+body[data-theme="light"] header,
+body[data-theme="light"] .sidebar,
+body[data-theme="light"] nav,
+body[data-theme="light"] .card,
+body[data-theme="light"] .panel,
+body[data-theme="light"] .stat-card,
+body[data-theme="light"] section,
+body[data-theme="light"] .item {
+  background-color: #ffffff !important;
+  color: #142b40 !important;
+  border-color: #d3e2ec !important;
+}
+
+body[data-theme="light"] h1,
+body[data-theme="light"] h2,
+body[data-theme="light"] h3,
+body[data-theme="light"] strong,
+body[data-theme="light"] label {
+  color: #075b70 !important;
+}
+
+body[data-theme="light"] p,
+body[data-theme="light"] small {
+  color: #526a7d !important;
+}
+
+body[data-theme="light"] input,
+body[data-theme="light"] textarea,
+body[data-theme="light"] select {
+  background: #f5f9fc !important;
+  color: #142b40 !important;
+  border-color: #c8dce8 !important;
+}
+
+body[data-theme="light"] button {
+  color: #ffffff;
+}
+
+body[data-theme="light"] .theme-toggle {
+  background: #ffffff !important;
+  color: #075b70 !important;
+  border: 1px solid #b9d1df !important;
+}
+
+body[data-theme="light"] table,
+body[data-theme="light"] tr,
+body[data-theme="light"] td,
+body[data-theme="light"] th {
+  color: #142b40 !important;
+  border-color: #d3e2ec !important;
+}

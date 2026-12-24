@@ -1,0 +1,286 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+    <link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/responsive.css">
+<link rel="stylesheet" href="../css/animations.css">
+<link rel="stylesheet" href="../css/themes.css">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CYBER STORM - LIVE MAP</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050a10;color:#e5f5f7;font-family:Arial}
+header{padding:20px;background:#091923;border-bottom:1px solid #00dfc7}
+h1{font-size:21px;color:#00e6ce;margin:0}
+header p{font-size:12px;color:#91aab5}
+main{max-width:1000px;margin:auto;padding:14px}
+.card{background:#0b1721;border:1px solid #193a47;border-radius:12px;padding:15px;margin-bottom:14px}
+h2{font-size:16px;color:#00dfc7;margin-top:0}
+input,select{width:100%;padding:13px;margin:6px 0;background:#061019;border:1px solid #24505c;border-radius:7px;color:white;font-size:14px}
+button{width:100%;padding:13px;margin-top:8px;background:#00cdb8;color:#001510;border:0;border-radius:8px;font-weight:bold}
+.secondary{background:#183744;color:white}
+#map{height:370px;width:100%;border-radius:9px;background:#101c25;z-index:1}
+.status{color:#00e6ce;font-size:13px}
+.item{background:#061019;border:1px solid #193644;padding:12px;margin-top:9px;border-radius:8px;overflow-wrap:anywhere}
+.item strong{color:#00e6ce}
+small{color:#91aab5}
+footer{text-align:center;color:#66818c;padding:22px;font-size:12px}
+</style>
+</head>
+
+<body>
+<header>
+<h1>CYBER STORM INTEL</h1>
+<p>LIVE MAP 1.0 | GEOGRAPHIC INTELLIGENCE</p>
+</header>
+
+<main>
+
+<section class="card">
+<h2>حالة الخريطة</h2>
+<p id="mapStatus" class="status">جارٍ تجهيز الخريطة...</p>
+<p><small>الخريطة تعرض المواقع والإحداثيات التي تدخلها بنفسك.</small></p>
+</section>
+
+<section class="card">
+<h2>الخريطة الجغرافية</h2>
+<div id="map"></div>
+</section>
+
+<section class="card">
+<h2>إضافة موقع جديد</h2>
+<input id="placeName" placeholder="اسم الموقع">
+<input id="latitude" type="number" step="any" placeholder="خط العرض Latitude">
+<input id="longitude" type="number" step="any" placeholder="خط الطول Longitude">
+<input id="description" placeholder="وصف الموقع أو الملاحظات">
+<button onclick="addLocation()">إضافة الموقع إلى الخريطة</button>
+<button class="secondary" onclick="locateOnMap()">عرض جميع المواقع</button>
+</section>
+
+<section class="card">
+<h2>المواقع المسجلة</h2>
+<div id="locationList">لا توجد مواقع مسجلة.</div>
+</section>
+
+<section class="card">
+<h2>إدارة البيانات</h2>
+<button class="secondary" onclick="exportLocations()">تصدير المواقع TXT</button>
+<button class="secondary" onclick="clearLocations()">حذف جميع المواقع</button>
+</section>
+
+</main>
+
+<footer>
+CYBER STORM TECHNOLOGIES<br>
+نفهم الهجوم لنحمي المستقبل ⚡
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+const STORAGE_KEY="cs_live_map_locations";
+let locations=[];
+let map=null;
+let markers=[];
+
+function loadLocations(){
+try{
+const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
+locations=Array.isArray(data)?data:[];
+}catch(e){locations=[]}
+}
+
+function saveLocations(){
+try{
+localStorage.setItem(STORAGE_KEY,JSON.stringify(locations));
+}catch(e){
+alert("تعذر حفظ البيانات في مساحة التخزين.");
+}
+}
+
+function safe(value){
+return String(value||"").replace(/[&<>"']/g,c=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[c]));
+}
+
+function initMap(){
+if(typeof L==="undefined"){
+document.getElementById("mapStatus").textContent=
+"تعذر تحميل مكتبة الخريطة. تحقق من اتصال الإنترنت.";
+return;
+}
+
+map=L.map("map").setView([20,0],2);
+
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+maxZoom:19,
+attribution:"© OpenStreetMap contributors"
+}).addTo(map);
+
+document.getElementById("mapStatus").textContent=
+"الخريطة جاهزة - أضف المواقع يدويًا.";
+
+drawMarkers();
+}
+
+function drawMarkers(){
+if(!map)return;
+
+markers.forEach(marker=>map.removeLayer(marker));
+markers=[];
+
+locations.forEach(place=>{
+const marker=L.marker([place.lat,place.lng]).addTo(map);
+
+marker.bindPopup(
+"<strong>"+safe(place.name)+"</strong><br>"+
+safe(place.description)+"<br>"+
+"Latitude: "+place.lat+"<br>"+
+"Longitude: "+place.lng
+);
+
+markers.push(marker);
+});
+}
+
+function addLocation(){
+const name=document.getElementById("placeName").value.trim();
+const lat=Number(document.getElementById("latitude").value);
+const lng=Number(document.getElementById("longitude").value);
+const description=document.getElementById("description").value.trim();
+
+if(!name){
+alert("اكتب اسم الموقع.");
+return;
+}
+
+if(document.getElementById("latitude").value===""||
+document.getElementById("longitude").value===""||
+!Number.isFinite(lat)||!Number.isFinite(lng)||
+lat < -90||lat > 90||lng < -180||lng > 180){
+alert("أدخل إحداثيات صحيحة.");
+return;
+}
+
+const place={
+id:Date.now(),
+name:name,
+lat:lat,
+lng:lng,
+description:description,
+date:new Date().toLocaleString("ar")
+};
+
+locations.unshift(place);
+saveLocations();
+renderList();
+drawMarkers();
+
+if(map){
+map.setView([lat,lng],12);
+}
+
+document.getElementById("placeName").value="";
+document.getElementById("latitude").value="";
+document.getElementById("longitude").value="";
+document.getElementById("description").value="";
+}
+
+function renderList(){
+const box=document.getElementById("locationList");
+
+if(!locations.length){
+box.textContent="لا توجد مواقع مسجلة.";
+return;
+}
+
+box.innerHTML=locations.map(p=>`
+<div class="item">
+<strong>${safe(p.name)}</strong>
+<p>${safe(p.description)}</p>
+<small>Latitude: ${p.lat} | Longitude: ${p.lng}</small><br>
+<small>${safe(p.date)}</small>
+<button onclick="showLocation(${p.id})">عرض على الخريطة</button>
+<button class="secondary" onclick="deleteLocation(${p.id})">حذف الموقع</button>
+</div>
+`).join("");
+}
+
+function showLocation(id){
+const place=locations.find(p=>p.id===id);
+if(!place||!map)return;
+
+map.setView([place.lat,place.lng],14);
+
+const marker=markers.find((m,i)=>locations[i].id===id);
+if(marker)marker.openPopup();
+}
+
+function locateOnMap(){
+if(!map||!locations.length){
+alert("لا توجد مواقع لعرضها.");
+return;
+}
+
+const group=L.featureGroup(markers);
+map.fitBounds(group.getBounds().pad(0.2));
+}
+
+function deleteLocation(id){
+locations=locations.filter(p=>p.id!==id);
+saveLocations();
+renderList();
+drawMarkers();
+}
+
+function clearLocations(){
+if(!confirm("هل تريد حذف جميع المواقع المسجلة؟"))return;
+locations=[];
+saveLocations();
+renderList();
+drawMarkers();
+}
+
+function exportLocations(){
+if(!locations.length){
+alert("لا توجد بيانات للتصدير.");
+return;
+}
+
+const content=locations.map(p=>
+"الموقع: "+p.name+
+"\nخط العرض: "+p.lat+
+"\nخط الطول: "+p.lng+
+"\nالوصف: "+p.description+
+"\nالتاريخ: "+p.date+
+"\n--------------------"
+).join("\n\n");
+
+const blob=new Blob(["\uFEFF"+content],{
+type:"text/plain;charset=utf-8"
+});
+
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="CYBER-STORM-MAP.txt";
+a.click();
+URL.revokeObjectURL(url);
+}
+
+loadLocations();
+renderList();
+initMap();
+</script>
+</body>
+</html>

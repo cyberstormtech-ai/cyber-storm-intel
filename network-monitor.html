@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+    <link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/responsive.css">
+<link rel="stylesheet" href="../css/animations.css">
+<link rel="stylesheet" href="../css/themes.css">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CYBER STORM - NETWORK MONITOR</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050a10;color:#e0f4f7;font-family:Arial,sans-serif}
+header{padding:20px;background:#091923;border-bottom:1px solid #00dfc7}
+h1{font-size:21px;color:#00e6ce;margin:0}
+header p{font-size:12px;color:#91aab5}
+main{max-width:950px;margin:auto;padding:15px}
+.card{background:#0b1721;border:1px solid #193b49;border-radius:12px;padding:16px;margin-bottom:14px}
+h2{font-size:16px;color:#00dfc7;margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#07111a;border:1px solid #193644;border-radius:9px;padding:14px}
+.stat span{font-size:12px;color:#93aab5}
+.stat b{display:block;color:#00e6ce;font-size:19px;margin-top:9px;overflow-wrap:anywhere}
+.result{background:#07121a;padding:13px;border-radius:8px;margin-top:9px;border:1px solid #193644;overflow-wrap:anywhere}
+button{width:100%;padding:13px;background:#00cdb8;color:#001510;border:0;border-radius:8px;font-weight:bold;margin-top:10px}
+.item{padding:11px;background:#07121a;border-radius:7px;margin-top:8px;font-size:13px}
+.good{color:#5be0a0}
+.warn{color:#ffd166}
+footer{text-align:center;color:#66818c;padding:22px;font-size:12px}
+@media(max-width:400px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>CYBER STORM INTEL</h1>
+<p>NETWORK MONITOR 1.0 | مراقبة الشبكات</p>
+</header>
+
+<main>
+<section class="card">
+<h2>لوحة حالة الاتصال</h2>
+<div class="grid">
+<div class="stat">
+<span>حالة اتصال المتصفح</span>
+<b id="connection">جارٍ الفحص</b>
+</div>
+<div class="stat">
+<span>نوع الاتصال</span>
+<b id="type">غير متاح</b>
+</div>
+<div class="stat">
+<span>وقت الفحص</span>
+<b id="clock">--:--:--</b>
+</div>
+<div class="stat">
+<span>حالة المراقبة</span>
+<b class="good">نشطة محلياً</b>
+</div>
+</div>
+<button onclick="scan()">إعادة فحص الاتصال</button>
+</section>
+
+<section class="card">
+<h2>معلومات الشبكة</h2>
+<div class="result">الاتصال بالإنترنت: <strong id="online">---</strong></div>
+<div class="result">نوع الشبكة: <strong id="network">غير متاح من المتصفح</strong></div>
+<div class="result">سرعة الاتصال: <strong>غير متاحة</strong></div>
+<div class="result">عنوان IP المحلي: <strong>غير متاح من هذه الواجهة</strong></div>
+<div class="result">DNS: <strong>لم يتم إجراء فحص DNS</strong></div>
+</section>
+
+<section class="card">
+<h2>اختبار الوصول إلى الإنترنت</h2>
+<p style="font-size:13px;color:#91aab5">
+اختبار طلب اتصال بخدمة عامة. قد تمنع قيود الشبكة أو المتصفح ظهور النتيجة.
+</p>
+<button onclick="testInternet()" id="testBtn">بدء اختبار الاتصال</button>
+<div class="result" id="testResult">بانتظار الاختبار</div>
+</section>
+
+<section class="card">
+<h2>سجل المراقبة</h2>
+<div id="logs"></div>
+</section>
+
+<section class="card">
+<h2>معلومات النظام</h2>
+<div class="item">النظام: <strong>LOCAL NETWORK MONITOR</strong></div>
+<div class="item">صلاحيات الشبكة: <strong>صلاحيات المتصفح فقط</strong></div>
+<div class="item">المراقبة المستمرة للأجهزة: <strong>غير مفعلة</strong></div>
+</section>
+</main>
+
+<footer>
+CYBER STORM TECHNOLOGIES<br>
+نفهم الهجوم لنحمي المستقبل ⚡
+</footer>
+
+<script>
+const logs=[];
+function log(message){
+logs.unshift(new Date().toLocaleTimeString("ar")+" — "+message);
+document.getElementById("logs").innerHTML=
+logs.slice(0,8).map(x=>'<div class="item">'+x+'</div>').join("");
+}
+
+function scan(){
+const online=navigator.onLine;
+document.getElementById("connection").textContent=online?"متصل":"غير متصل";
+document.getElementById("online").textContent=online?"متصل حسب المتصفح":"غير متصل حسب المتصفح";
+
+const conn=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+document.getElementById("type").textContent=conn?.effectiveType||"غير متاح";
+document.getElementById("network").textContent=conn?.type||"غير متاح من المتصفح";
+
+document.getElementById("clock").textContent=new Date().toLocaleTimeString("ar");
+log(online?"تم تحديث حالة الاتصال":"المتصفح يشير إلى عدم الاتصال");
+}
+
+async function testInternet(){
+const btn=document.getElementById("testBtn");
+const output=document.getElementById("testResult");
+btn.disabled=true;
+output.textContent="جارٍ اختبار الوصول...";
+
+const controller=new AbortController();
+const timer=setTimeout(()=>controller.abort(),5000);
+
+try{
+await fetch("https://www.google.com/generate_204",{
+mode:"no-cors",
+cache:"no-store",
+signal:controller.signal
+});
+output.textContent="اكتمل إرسال طلب الاتصال. لا يمكن تأكيد استجابة الخدمة بسبب قيود المتصفح.";
+log("تم إرسال طلب اختبار الإنترنت");
+}catch(e){
+output.textContent="تعذر إكمال الاختبار. تحقق من الإنترنت أو قيود المتصفح.";
+log("تعذر اختبار الاتصال");
+}finally{
+clearTimeout(timer);
+btn.disabled=false;
+}
+}
+
+window.addEventListener("online",scan);
+window.addEventListener("offline",scan);
+scan();
+</script>
+</body>
+</html>

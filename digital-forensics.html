@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+    <link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/responsive.css">
+<link rel="stylesheet" href="../css/animations.css">
+<link rel="stylesheet" href="../css/themes.css">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CYBER STORM - DIGITAL FORENSICS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050a10;color:#e1f5f7;font-family:Arial}
+header{padding:20px;background:#091923;border-bottom:1px solid #00ddc5}
+h1{color:#00e6ce;font-size:21px;margin:0}
+header p{color:#8daab5;font-size:12px}
+main{max-width:950px;margin:auto;padding:15px}
+.card{background:#0b1721;border:1px solid #193a47;border-radius:12px;padding:16px;margin-bottom:14px}
+h2{color:#00dfc7;font-size:16px;margin-top:0}
+input,textarea,select{width:100%;padding:13px;margin:6px 0;background:#061019;border:1px solid #24505c;border-radius:7px;color:white;font-size:14px}
+textarea{min-height:80px}
+button{width:100%;padding:13px;margin-top:9px;background:#00cdb8;color:#001510;border:0;border-radius:8px;font-weight:bold}
+.secondary{background:#183744;color:white}
+.item,.result{background:#07121a;padding:12px;border-radius:8px;margin-top:9px;border:1px solid #193644;overflow-wrap:anywhere}
+.item strong{color:#00e6ce}
+small{color:#91aab5}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#07121a;padding:13px;border-radius:8px;border:1px solid #193644}
+.stat b{display:block;color:#00e6ce;font-size:22px;margin-top:7px}
+footer{text-align:center;padding:22px;color:#66818c;font-size:12px}
+.danger{background:#63252d;color:white}
+</style>
+</head>
+<body>
+<header>
+<h1>CYBER STORM INTEL</h1>
+<p>DIGITAL FORENSICS 1.0 | الأدلة الجنائية الرقمية</p>
+</header>
+<main>
+<section class="card">
+<h2>لوحة الأدلة الرقمية</h2>
+<div class="grid">
+<div class="stat">إجمالي الأدلة<b id="total">0</b></div>
+<div class="stat">القضايا المسجلة<b id="cases">0</b></div>
+</div>
+</section>
+
+<section class="card">
+<h2>إضافة دليل رقمي</h2>
+<input id="evidenceName" placeholder="اسم الدليل">
+<select id="evidenceType">
+<option>ملف رقمي</option>
+<option>صورة</option>
+<option>مستند</option>
+<option>سجل نظام</option>
+<option>أخرى</option>
+</select>
+<input id="caseId" placeholder="رقم القضية">
+<textarea id="notes" placeholder="ملاحظات المحقق ومصدر الدليل"></textarea>
+<button onclick="addEvidence()">حفظ الدليل</button>
+</section>
+
+<section class="card">
+<h2>حساب بصمة الملف SHA-256</h2>
+<p><small>اختر ملفاً تملكه أو لديك تصريح بفحصه. تتم البصمة محلياً في المتصفح.</small></p>
+<input type="file" id="fileInput">
+<button onclick="hashFile()">حساب البصمة</button>
+<div class="result" id="hashResult">بانتظار اختيار ملف</div>
+</section>
+
+<section class="card">
+<h2>سلسلة حيازة الأدلة</h2>
+<input id="chainEvidence" placeholder="اسم الدليل">
+<input id="handler" placeholder="اسم مستلم أو مسلّم الدليل">
+<select id="action">
+<option>استلام الدليل</option>
+<option>تسليم الدليل</option>
+<option>فحص الدليل</option>
+<option>تخزين الدليل</option>
+</select>
+<textarea id="chainNotes" placeholder="تفاصيل العملية ومكان الحفظ"></textarea>
+<button onclick="addChain()">تسجيل حركة الحيازة</button>
+<div id="chainRecords"></div>
+</section>
+
+<section class="card">
+<h2>سجل الأدلة</h2>
+<div id="evidenceList"></div>
+</section>
+
+<section class="card">
+<h2>تصدير التقرير</h2>
+<button class="secondary" onclick="exportReport()">تنزيل تقرير الأدلة TXT</button>
+</section>
+</main>
+
+<footer>CYBER STORM TECHNOLOGIES<br>نفهم الهجوم لنحمي المستقبل ⚡</footer>
+
+<script>
+const EKEY="cs_forensic_evidence";
+const CKEY="cs_forensic_chain";
+
+function read(key){
+try{
+const data=JSON.parse(localStorage.getItem(key)||"[]");
+return Array.isArray(data)?data:[];
+}catch(e){return []}
+}
+let evidence=read(EKEY);
+let chain=read(CKEY);
+
+function safe(s){
+return String(s||"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+function persist(){
+localStorage.setItem(EKEY,JSON.stringify(evidence));
+localStorage.setItem(CKEY,JSON.stringify(chain));
+render();
+}
+function addEvidence(){
+const name=document.getElementById("evidenceName").value.trim();
+if(!name){alert("أدخل اسم الدليل");return}
+evidence.unshift({
+id:Date.now().toString(),
+name:name,
+type:document.getElementById("evidenceType").value,
+caseId:document.getElementById("caseId").value.trim(),
+notes:document.getElementById("notes").value.trim(),
+date:new Date().toLocaleString("ar")
+});
+document.getElementById("evidenceName").value="";
+document.getElementById("caseId").value="";
+document.getElementById("notes").value="";
+persist();
+}
+function addChain(){
+const name=document.getElementById("chainEvidence").value.trim();
+const handler=document.getElementById("handler").value.trim();
+if(!name||!handler){alert("أدخل اسم الدليل واسم المسؤول");return}
+chain.unshift({
+name:name,handler:handler,
+action:document.getElementById("action").value,
+notes:document.getElementById("chainNotes").value.trim(),
+date:new Date().toLocaleString("ar")
+});
+document.getElementById("chainEvidence").value="";
+document.getElementById("handler").value="";
+document.getElementById("chainNotes").value="";
+persist();
+}
+async function hashFile(){
+const file=document.getElementById("fileInput").files[0];
+const output=document.getElementById("hashResult");
+if(!file){output.textContent="اختر ملفاً أولاً";return}
+if(!crypto.subtle){output.textContent="حساب البصمة غير مدعوم في هذه المعاينة. جرّب بيئة آمنة HTTPS.";return}
+try{
+output.textContent="جارٍ حساب البصمة...";
+const buffer=await file.arrayBuffer();
+const digest=await crypto.subtle.digest("SHA-256",buffer);
+const hash=Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,"0")).join("");
+output.textContent="اسم الملف: "+file.name+" | SHA-256: "+hash;
+}catch(e){
+output.textContent="تعذر حساب البصمة في هذه البيئة.";
+}
+}
+function removeEvidence(id){
+if(!confirm("هل تريد حذف هذا الدليل؟"))return;
+evidence=evidence.filter(x=>x.id!==id);
+persist();
+}
+function render(){
+document.getElementById("total").textContent=evidence.length;
+document.getElementById("cases").textContent=new Set(evidence.map(x=>x.caseId).filter(Boolean)).size;
+document.getElementById("evidenceList").innerHTML=evidence.length?
+evidence.map(x=>`<div class="item">
+<strong>${safe(x.name)}</strong>
+<p>النوع: ${safe(x.type)}</p>
+<p>القضية: ${safe(x.caseId||"غير محددة")}</p>
+<p>${safe(x.notes)}</p>
+<small>${safe(x.date)}</small>
+<button class="danger" onclick="removeEvidence('${x.id}')">حذف الدليل</button>
+</div>`).join(""):"<p>لا توجد أدلة مسجلة.</p>";
+
+document.getElementById("chainRecords").innerHTML=chain.length?
+chain.map(x=>`<div class="item">
+<strong>${safe(x.name)}</strong>
+<p>الإجراء: ${safe(x.action)}</p>
+<p>المسؤول: ${safe(x.handler)}</p>
+<p>${safe(x.notes)}</p>
+<small>${safe(x.date)}</small>
+</div>`).join(""):"<p>لا توجد حركات مسجلة.</p>";
+}
+function exportReport(){
+const lines=["CYBER STORM - DIGITAL FORENSICS","تقرير الأدلة الرقمية","",...evidence.map(x=>
+"الدليل: "+x.name+"\nالنوع: "+x.type+"\nالقضية: "+x.caseId+"\nالملاحظات: "+x.notes+"\nالتاريخ: "+x.date+"\n"
+),"سجل الحيازة",...chain.map(x=>
+"الدليل: "+x.name+" | الإجراء: "+x.action+" | المسؤول: "+x.handler+" | التاريخ: "+x.date
+)];
+const blob=new Blob(["\uFEFF"+lines.join("\n")],{type:"text/plain;charset=utf-8"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;a.download="CYBER-STORM-FORENSICS.txt";
+a.click();URL.revokeObjectURL(url);
+}
+render();
+</script>
+</body>
+</html>

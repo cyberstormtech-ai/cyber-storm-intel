@@ -1,0 +1,182 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+    <link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/responsive.css">
+<link rel="stylesheet" href="../css/animations.css">
+<link rel="stylesheet" href="../css/themes.css">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CYBER STORM - REPORTS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050a10;color:#e1f5f7;font-family:Arial}
+header{padding:20px;background:#091923;border-bottom:1px solid #00ddc5}
+h1{color:#00e6ce;font-size:21px;margin:0}
+header p{color:#8daab5;font-size:12px}
+main{max-width:1000px;margin:auto;padding:15px}
+.card{background:#0b1721;border:1px solid #193a47;border-radius:12px;padding:16px;margin-bottom:14px}
+h2{color:#00dfc7;font-size:16px;margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#07121a;border:1px solid #193644;border-radius:8px;padding:14px}
+.stat b{display:block;color:#00e6ce;font-size:24px;margin-top:8px}
+input,select{width:100%;padding:13px;margin:6px 0;background:#061019;border:1px solid #24505c;border-radius:7px;color:white;font-size:14px}
+button{width:100%;padding:13px;margin-top:9px;background:#00cdb8;color:#001510;border:0;border-radius:8px;font-weight:bold}
+.secondary{background:#183744;color:white}
+.item{background:#07121a;padding:13px;margin-top:9px;border:1px solid #193644;border-radius:8px;overflow-wrap:anywhere}
+.item strong{color:#00e6ce}
+small{color:#91aab5}
+footer{text-align:center;color:#66818c;padding:22px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>CYBER STORM INTEL</h1>
+<p>REPORT CENTER 1.0 | مركز التقارير والاستخبارات</p>
+</header>
+<main>
+
+<section class="card">
+<h2>مؤشرات النظام</h2>
+<div class="grid">
+<div class="stat">مؤشرات التهديدات<b id="threats">0</b></div>
+<div class="stat">الأدلة الرقمية<b id="evidence">0</b></div>
+<div class="stat">التحقيقات<b id="cases">0</b></div>
+<div class="stat">القضايا المفتوحة<b id="open">0</b></div>
+</div>
+<button onclick="refresh()">تحديث الإحصائيات</button>
+</section>
+
+<section class="card">
+<h2>إنشاء تقرير جديد</h2>
+<input id="title" placeholder="عنوان التقرير">
+<select id="category">
+<option value="threats">تقرير التهديدات</option>
+<option value="evidence">تقرير الأدلة الرقمية</option>
+<option value="cases">تقرير التحقيقات</option>
+<option value="general">تقرير عام</option>
+</select>
+<input id="author" placeholder="اسم معد التقرير">
+<button onclick="createReport()">إنشاء التقرير</button>
+</section>
+
+<section class="card">
+<h2>البحث في التقارير</h2>
+<input id="search" placeholder="ابحث عن تقرير..." oninput="render()">
+</section>
+
+<section class="card">
+<h2>سجل التقارير</h2>
+<div id="reports"></div>
+</section>
+
+<section class="card">
+<h2>تصدير تقرير شامل</h2>
+<button class="secondary" onclick="exportFull()">تنزيل التقرير الشامل TXT</button>
+</section>
+
+</main>
+<footer>CYBER STORM TECHNOLOGIES<br>نفهم الهجوم لنحمي المستقبل ⚡</footer>
+
+<script>
+const REPORT_KEY="cs_reports_v1";
+function read(key){
+try{
+const value=JSON.parse(localStorage.getItem(key)||"[]");
+return Array.isArray(value)?value:[];
+}catch(e){return []}
+}
+let reports=read(REPORT_KEY);
+
+function safe(s){
+return String(s||"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+function stats(){
+const threats=read("cyberstorm_threat_iocs");
+const evidence=read("cs_forensic_evidence");
+const cases=read("cs_investigations_v1");
+return {
+threats:threats.length,
+evidence:evidence.length,
+cases:cases.length,
+open:cases.filter(x=>x.status==="مفتوحة").length
+};
+}
+function refresh(){
+const s=stats();
+document.getElementById("threats").textContent=s.threats;
+document.getElementById("evidence").textContent=s.evidence;
+document.getElementById("cases").textContent=s.cases;
+document.getElementById("open").textContent=s.open;
+}
+function createReport(){
+const title=document.getElementById("title").value.trim();
+if(!title){alert("أدخل عنوان التقرير");return}
+const category=document.getElementById("category").value;
+const author=document.getElementById("author").value.trim()||"غير محدد";
+const s=stats();
+const report={
+id:"RPT-"+Date.now(),
+title,category,author,
+stats:s,
+date:new Date().toLocaleString("ar")
+};
+reports.unshift(report);
+localStorage.setItem(REPORT_KEY,JSON.stringify(reports));
+document.getElementById("title").value="";
+render();
+}
+function download(text,name){
+const blob=new Blob(["\uFEFF"+text],{type:"text/plain;charset=utf-8"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;a.download=name;a.click();
+URL.revokeObjectURL(url);
+}
+function categoryName(c){
+return {threats:"التهديدات",evidence:"الأدلة الرقمية",cases:"التحقيقات",general:"تقرير عام"}[c]||"عام";
+}
+function reportText(r){
+return "عنوان التقرير: "+r.title+
+"\nرقم التقرير: "+r.id+
+"\nالتصنيف: "+categoryName(r.category)+
+"\nالمعد: "+r.author+
+"\nالتاريخ: "+r.date+
+"\nمؤشرات التهديدات: "+r.stats.threats+
+"\nالأدلة الرقمية: "+r.stats.evidence+
+"\nالتحقيقات: "+r.stats.cases+
+"\nالقضايا المفتوحة: "+r.stats.open;
+}
+function render(){
+const q=document.getElementById("search").value.toLowerCase();
+const shown=reports.filter(r=>(r.title+" "+r.id+" "+r.author).toLowerCase().includes(q));
+document.getElementById("reports").innerHTML=shown.length?
+shown.map(r=>`<div class="item">
+<strong>${safe(r.title)}</strong>
+<p>رقم التقرير: ${safe(r.id)}</p>
+<p>التصنيف: ${categoryName(r.category)}</p>
+<p>المعد: ${safe(r.author)}</p>
+<small>${safe(r.date)}</small>
+<button onclick="download(reportText(reports.find(x=>x.id==='${r.id}')),'${r.id}.txt')">تنزيل التقرير</button>
+</div>`).join(""):"<p>لا توجد تقارير محفوظة.</p>";
+}
+function exportFull(){
+const s=stats();
+const text="CYBER STORM INTEL - SYSTEM REPORT\n"+
+"تقرير النظام الشامل\n"+
+"تاريخ الإنشاء: "+new Date().toLocaleString("ar")+
+"\nمؤشرات التهديدات: "+s.threats+
+"\nالأدلة الرقمية: "+s.evidence+
+"\nالتحقيقات: "+s.cases+
+"\nالقضايا المفتوحة: "+s.open+
+"\n\nملاحظة: الإحصائيات من البيانات المحلية المسجلة فقط.";
+download(text,"CYBER-STORM-FULL-REPORT.txt");
+}
+refresh();
+render();
+</script>
+</body>
+</html>

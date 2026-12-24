@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+    <link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/responsive.css">
+<link rel="stylesheet" href="../css/animations.css">
+<link rel="stylesheet" href="../css/themes.css">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CYBER STORM - AI ANALYST</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050a10;color:#e5f5f7;font-family:Arial}
+header{padding:20px;background:#091923;border-bottom:1px solid #00dfc7}
+h1{font-size:21px;color:#00e6ce;margin:0}
+header p{font-size:12px;color:#91aab5}
+main{max-width:950px;margin:auto;padding:15px}
+.card{background:#0b1721;border:1px solid #193a47;border-radius:12px;padding:16px;margin-bottom:14px}
+h2{font-size:16px;color:#00dfc7;margin-top:0}
+textarea,input,select{width:100%;padding:13px;margin:7px 0;background:#061019;border:1px solid #24505c;border-radius:7px;color:white;font-size:14px}
+textarea{min-height:120px;resize:vertical}
+button{width:100%;padding:13px;margin-top:8px;background:#00cdb8;color:#001510;border:0;border-radius:8px;font-weight:bold}
+.secondary{background:#183744;color:white}
+.result{background:#061019;border:1px solid #24505c;border-radius:8px;padding:14px;margin-top:12px;line-height:1.9;overflow-wrap:anywhere}
+.tag{display:inline-block;background:#103c3b;color:#00e6ce;padding:5px 9px;border-radius:5px;font-size:12px}
+small{color:#91aab5}
+footer{text-align:center;color:#66818c;padding:22px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>CYBER STORM INTEL</h1>
+<p>AI ANALYST 1.0 | المحلل الأمني الذكي</p>
+</header>
+<main>
+
+<section class="card">
+<h2>مركز التحليل الأمني</h2>
+<p>أدخل مؤشرًا أو وصفًا أمنيًا لتحصل على تحليل أولي وإرشادات دفاعية.</p>
+<span class="tag">LOCAL ANALYSIS</span>
+<span class="tag">DEFENSIVE SECURITY</span>
+</section>
+
+<section class="card">
+<h2>اختر نوع التحليل</h2>
+<select id="type">
+<option value="ip">عنوان IP</option>
+<option value="domain">اسم نطاق Domain</option>
+<option value="url">رابط URL</option>
+<option value="hash">بصمة ملف Hash</option>
+<option value="general">وصف حادث أمني</option>
+</select>
+<textarea id="input" placeholder="أدخل البيانات أو اكتب وصف الحادث الأمني..."></textarea>
+<button onclick="analyze()">بدء التحليل</button>
+<button class="secondary" onclick="clearAll()">مسح البيانات</button>
+</section>
+
+<section class="card">
+<h2>نتائج التحليل</h2>
+<div id="result" class="result">بانتظار إدخال البيانات...</div>
+</section>
+
+<section class="card">
+<h2>سجل التحليلات</h2>
+<div id="history"></div>
+<button class="secondary" onclick="clearHistory()">مسح سجل التحليلات</button>
+</section>
+
+</main>
+<footer>CYBER STORM TECHNOLOGIES<br>نفهم الهجوم لنحمي المستقبل ⚡</footer>
+
+<script>
+const KEY="cs_ai_analyst_history";
+function getHistory(){
+try{
+const x=JSON.parse(localStorage.getItem(KEY)||"[]");
+return Array.isArray(x)?x:[];
+}catch(e){return []}
+}
+function escapeHTML(s){
+return String(s).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+function analyze(){
+const type=document.getElementById("type").value;
+const value=document.getElementById("input").value.trim();
+const out=document.getElementById("result");
+if(!value){
+out.textContent="يرجى إدخال بيانات للتحليل.";
+return;
+}
+let findings=[];
+let verdict="تحليل أولي";
+let risk="غير محدد";
+if(type==="ip"){
+const valid=/^(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)$/.test(value);
+findings.push(valid?"صيغة عنوان IPv4 صحيحة.":"صيغة عنوان IPv4 غير صحيحة.");
+findings.push("هذا الفحص لا يحدد سمعة العنوان أو مالكه.");
+risk=valid?"يحتاج إلى تحقق إضافي":"خطأ في الإدخال";
+}
+else if(type==="domain"){
+const valid=/^(?=.{1,253}$)(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}$/.test(value);
+findings.push(valid?"صيغة اسم النطاق تبدو صحيحة.":"صيغة اسم النطاق غير صحيحة.");
+findings.push("لم يتم إجراء استعلام DNS أو فحص سمعة مباشر.");
+risk=valid?"يحتاج إلى تحقق إضافي":"خطأ في الإدخال";
+}
+else if(type==="url"){
+try{
+const u=new URL(value);
+findings.push("صيغة الرابط قابلة للقراءة.");
+findings.push("البروتوكول: "+u.protocol);
+findings.push("اسم المضيف: "+u.hostname);
+findings.push("لا تفتح روابط مجهولة قبل التحقق منها.");
+risk=u.protocol==="https:"?"يحتاج إلى تحقق إضافي":"تحذير: الرابط لا يستخدم HTTPS";
+}catch(e){
+findings.push("تعذر التعرف على صيغة الرابط.");
+risk="خطأ في الإدخال";
+}
+}
+else if(type==="hash"){
+const valid=/^(?:[a-fA-F0-9]{32}|[a-fA-F0-9]{40}|[a-fA-F0-9]{64}|[a-fA-F0-9]{128})$/.test(value);
+findings.push(valid?"صيغة البصمة متوافقة مع MD5 أو SHA-1 أو SHA-256 أو SHA-512.":"صيغة البصمة غير معروفة.");
+findings.push("لم تتم مقارنة البصمة بقاعدة بيانات تهديدات.");
+risk=valid?"يحتاج إلى تحقق إضافي":"خطأ في الإدخال";
+}
+else{
+findings.push("تم استلام وصف الحادث.");
+findings.push("راجع السجلات والأدلة والتوقيتات المرتبطة بالحادث.");
+findings.push("احتفظ بنسخة أصلية من الأدلة ولا تعدلها.");
+risk="يتطلب مراجعة بشرية";
+}
+const item={
+id:Date.now(),
+type,value,risk,
+findings,
+date:new Date().toLocaleString("ar")
+};
+const history=getHistory();
+history.unshift(item);
+try{
+localStorage.setItem(KEY,JSON.stringify(history.slice(0,50)));
+}catch(e){}
+out.innerHTML="<strong>نتيجة التحليل:</strong> "+escapeHTML(risk)+
+"<hr><strong>البيانات:</strong> "+escapeHTML(value)+
+"<hr><strong>الملاحظات:</strong><ul>"+
+findings.map(x=>"<li>"+escapeHTML(x)+"</li>").join("")+
+"</ul><small>تحليل محلي أولي - ليس فحصًا استخباراتيًا مباشرًا.</small>";
+renderHistory();
+}
+function renderHistory(){
+const h=getHistory();
+document.getElementById("history").innerHTML=h.length?
+h.map(x=>`<div class="result">
+<strong>${escapeHTML(x.type)}</strong><br>
+${escapeHTML(x.value)}<br>
+<small>${escapeHTML(x.date)}</small><br>
+<span class="tag">${escapeHTML(x.risk)}</span>
+</div>`).join(""):"لا توجد تحليلات محفوظة.";
+}
+function clearAll(){
+document.getElementById("input").value="";
+document.getElementById("result").textContent="بانتظار إدخال البيانات...";
+}
+function clearHistory(){
+if(confirm("هل تريد مسح سجل التحليلات؟")){
+localStorage.removeItem(KEY);
+renderHistory();
+}
+}
+renderHistory();
+</script>
+</body>
+</html>
